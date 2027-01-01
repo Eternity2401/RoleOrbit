@@ -1,0 +1,29 @@
+name: Employer discovery
+on:
+  schedule:
+    - cron: '30 2,8,12,16 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        type: choice
+        options: [all, Greenhouse, Lever, Ashby]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: orbit-feed
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: vars.DISCOVERY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scan.mjs
+        env:
+          SOURCE: ${{ inputs.source }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

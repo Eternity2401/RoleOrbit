@@ -1,0 +1,15 @@
+begin;
+create table public.workspaces(owner uuid primary key references auth.users(id) on delete cascade, rev bigint not null check(rev>0), state jsonb not null check(jsonb_typeof(state)='object' and octet_length(state::text)<4000000));
+alter table public.workspaces enable row level security;
+revoke all on public.workspaces from public,anon,authenticated;
+grant select,insert,update on public.workspaces to authenticated;
+create policy owner_only on public.workspaces for all to authenticated using ((select auth.uid())=owner) with check ((select auth.uid())=owner);
+create table public.feed(id smallint primary key check(id=1),payload jsonb not null);
+alter table public.feed enable row level security;
+revoke all on public.feed from public,anon,authenticated;
+grant select on public.feed to authenticated;
+grant select,insert,update on public.feed to service_role;
+create policy read_feed on public.feed for select to authenticated using (true);
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values ('private-files','private-files',false,5242880,array['image/png','image/jpeg','image/webp','application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
+create policy orbit_files on storage.objects for all to authenticated using (bucket_id='private-files' and name in ((select auth.uid())::text||'/avatar',(select auth.uid())::text||'/resume')) with check (bucket_id='private-files' and name in ((select auth.uid())::text||'/avatar',(select auth.uid())::text||'/resume'));
+commit;
