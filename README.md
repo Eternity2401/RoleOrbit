@@ -1,12 +1,18 @@
 # RoleOrbit
 
-[Explore the recruiter demo](https://eternity2401.github.io/RoleOrbit/#demo) · [Open the welcome page](https://eternity2401.github.io/RoleOrbit/)
+[RoleOrbit on Render](https://roleorbit.onrender.com/) · [Explore the recruiter demo](https://eternity2401.github.io/RoleOrbit/#demo) · [Guest-only mirror](https://eternity2401.github.io/RoleOrbit/)
 
 An interactive job-search workspace. Open Quick JD, search Python, save a role, then edit the application stage. Reset demo restores the sample workspace. All examples are fictional. Changes stay in session storage in the current browser tab. Do not enter sensitive information in the demo.
 
 ## Run locally
 
 Serve the docs folder with Python 3 using `python -m http.server 8080 -d docs`. Open http://localhost:8080/#demo in a modern browser. The demo has no cloud dependencies. The interface includes an application pipeline, follow-ups, filtering, coding links, résumé tools, outreach drafts and light/dark themes.
+
+## Current deployment
+
+Render builds the dedicated account site with npm ci --ignore-scripts && sh build.sh. It uses PROJECT_URL and PUBLISHABLE_KEY. Email registration requires confirmation. Google remains disabled pending OAuth setup. No signed-in data is written to the public repository. The GitHub Pages mirror is a separate guest-only build.
+
+GitHub Actions runs .github/workflows/public-feed.yml at 08:00, 14:00, 18:00 and 22:00 IST. It uses GitHub’s temporary workflow token to commit only results.json to main. Manual dispatch supports all sources or one provider. The application reads this public file when no managed feed has been published. Dashboard samples remain independent. No public visitors can trigger the workflow. The scheduler is best effort. The scan covers a limited employer list, and the date is discovery time. A count of zero does not confirm that an employer is not hiring.
 
 ## Account deployment
 
@@ -18,7 +24,7 @@ Install @supabase/supabase-js v2 and esbuild. Bundle its browser SDK as docs/sup
 
 Node 22+ runs `node scan.mjs --dry` locally against 15 Greenhouse, Ashby and Lever boards. Output goes to ignored review.json. The filters surface possible matches, not verified eligibility. Check the original employer listing for deadlines, pay, location and work authorization. Partial failures produce nonzero exit status. Recheck provider terms before redistribution.
 
-The workflow template in automation/discover.yml is disabled by default. Install in .github/workflows, then configure repository Actions secrets SUPABASE_URL and SUPABASE_SECRET_KEY for the new project only. Restrict workflow edits and set DISCOVERY_ENABLED=true after testing. Scheduled UTC slots correspond to 08:00, 14:00, 18:00 and 22:00 IST. Manual runs can select one provider. The worker uses one concurrency group, timeouts and a transient retry. A failed source is recorded independently. Feed entries age out after 30 days without a refresh. The latest 120 audit runs are retained. GitHub scheduling is best effort. No independent recovery scheduler, AI API or Telegram ingestion is active.
+An alternative Supabase-only workflow template in automation/discover.yml is disabled by default. To switch backends, disable the public workflow first and install the alternative in .github/workflows, then configure repository Actions secrets SUPABASE_URL and SUPABASE_SECRET_KEY for the new project only. Restrict workflow edits and set DISCOVERY_ENABLED=true after testing. Scheduled UTC slots correspond to 08:00, 14:00, 18:00 and 22:00 IST. Manual runs can select one provider. The worker uses one concurrency group, timeouts and a transient retry. A failed source is recorded independently. Feed entries age out after 30 days without a refresh. The latest 120 audit runs are retained. GitHub scheduling is best effort. No independent recovery scheduler, AI API or Telegram ingestion is active.
 
 ## Optional Chrome extension
 
