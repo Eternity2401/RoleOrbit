@@ -25,9 +25,9 @@ function fresh(guest){
  return {profile,applications:guest?['Saved','Applied','Under review','Assessment','Interview','Applied','Rejected'].map((stage,i)=>({...sample.jobs[i+2],stage,id:crypto.randomUUID(),applied:i?day(-i):'',follow:i===3?day(1):i===4?day(2):'',platform:sample.jobs[i+2].source,events:[],notes:''})):[],drafts:[],archived:[],sources:[]}
 }
 let client
-const key='roleorbit:sample:v1'
+const key="roleorbit:sample:v1"
 async function openDesk(user){
- const guest=!user, uid=user?.id||'demo'
+ const guest=!user, uid=user?.id||'demo';window.orbitOwner=uid
  let record={state:fresh(guest),rev:0}
  if(guest){try{record=JSON.parse(sessionStorage.getItem(key))||record}catch{}}
  else{
@@ -37,7 +37,7 @@ async function openDesk(user){
  }
  document.body.replaceChildren(el('#workspace').content.cloneNode(true))
  document.body.classList.remove('locked')
- const bar=el('#orbitBar')
+ el('.brand').onclick=e=>{e.preventDefault();el('nav [data-tab=home]')?.click()};const bar=el('#orbitBar')
  bar.innerHTML=(guest?'<strong>Guest demo</strong><span>Sample data · This tab only</span><button id="resetDemo">Reset demo</button>':'<strong>My workspace</strong>')+'<button id="exitDesk">'+(guest?'Exit demo':'Sign out')+'</button>'
  if(guest)el('#resetDemo').onclick=()=>{sessionStorage.removeItem(key);location.hash='demo';location.reload()}
  el('#exitDesk').onclick=async()=>{if(guest)sessionStorage.removeItem(key);else await client.auth.signOut({scope:'local'});location.hash='';location.reload()}
@@ -119,7 +119,7 @@ el('#switchMode').onclick=()=>{
 }
 form.onsubmit=async e=>{
  e.preventDefault()
- if(!client)return unavailable()
+ if(!client){info.textContent='Account service is still loading. Try again in a moment.';return}
  const [email,password]=[...form.querySelectorAll('input')].map(i=>i.value)
  try{
  const {error,data}=await client.auth[signup?'signUp':'signInWithPassword']({email,password})
@@ -129,16 +129,17 @@ form.onsubmit=async e=>{
  }catch(e){info.textContent=e.message}
 }
 el('#google').onclick=async()=>{
- if(!client||!config.google)return unavailable()
+ if(!config.google){info.textContent='Google sign-in is awaiting provider configuration. Use email or guest access.';return}if(!client){info.textContent='Account service is still loading. Try again in a moment.';return}
  const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})
  if(error)info.textContent=error.message
 }
 if(location.hash==='#demo')el('#guest').click()
 else if(enabled){
+ if(!config.google){el('#google').disabled=true;el('#google').textContent='Google sign-in · Coming soon'}
  const sdk=document.createElement('script');sdk.src='./supabase.js'
  sdk.onload=async()=>{
  client=window.supabase.createClient(config.url,config.publishableKey)
- const {data}=await client.auth.getUser()
+ client.auth.onAuthStateChange((event,session)=>{if(!gate.isConnected&&!el('#resetDemo')&&(event==='SIGNED_OUT'||(session&&window.orbitOwner&&session.user.id!==window.orbitOwner)))location.reload()});const {data}=await client.auth.getUser()
  if(data.user&&gate.isConnected)openDesk(data.user).catch(e=>info.textContent=e.message)
  }
  sdk.onerror=unavailable;document.head.append(sdk)
