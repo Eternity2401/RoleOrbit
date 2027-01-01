@@ -1,0 +1,71 @@
+{
+  "jobs": [
+    {
+      "company": "Rubrik",
+      "role": "Software Engineer (CPD) - Winter Intern",
+      "location": "Bangalore",
+      "url": "https://www.rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537",
+      "jd": "Software Engineer (CPD) - Winter Intern · Bangalore. Review the employer listing for responsibilities and eligibility.",
+      "skills": "Java, Python",
+      "source": "Greenhouse",
+      "date": "2027-01-01",
+      "type": "Internship",
+      "mode": "See listing",
+      "posted": "See listing",
+      "deadline": "Check employer",
+      "eligibility": "Verify batch and work authorization with employer",
+      "pay": "See listing",
+      "check": "Discovered via employer board. Verify details before applying.",
+      "lastSeen": "2027-01-01"
+    }
+  ],
+  "reports": {
+    "2027-01-01": [
+      {
+        "company": "Rubrik",
+        "role": "Software Engineer (CPD) - Winter Intern",
+        "location": "Bangalore",
+        "url": "https://www.rubrik.com/company/careers/departments/job.8166537?gh_jid=8166537",
+        "jd": "Software Engineer (CPD) - Winter Intern · Bangalore. Review the employer listing for responsibilities and eligibility.",
+        "skills": "Java, Python",
+        "source": "Greenhouse",
+        "date": "2027-01-01",
+        "type": "Internship",
+        "mode": "See listing",
+        "posted": "See listing",
+        "deadline": "Check employer",
+        "eligibility": "Verify batch and work authorization with employer",
+        "pay": "See listing",
+        "check": "Discovered via employer board. Verify details before applying.",
+        "lastSeen": "2027-01-01"
+      }
+    ]
+  },
+  "scans": [
+    {
+      "at": "2027-01-01T14:05:44.528Z",
+      "sources": {
+        "Greenhouse/gitlab": 0,
+        "Greenhouse/twilio": 0,
+        "Greenhouse/coinbase": 0,
+        "Greenhouse/rubrik": 1,
+        "Greenhouse/okta": 0,
+        "Greenhouse/databricks": 0,
+        "Greenhouse/mongodb": 0,
+        "Greenhouse/stripe": 0,
+        "Greenhouse/cloudflare": 0,
+        "Lever/meesho": 0,
+        "Lever/zoox": 0,
+        "Lever/paytm": 0,
+        "Lever/palantir": 0,
+        "Ashby/linear": 0,
+        "Ashby/supabase": 0
+      },
+      "added": 1,
+      "duplicates": 0,
+      "excluded": 4421,
+      "status": "complete"
+    }
+  ],
+  "updated": "2027-01-01"
+}

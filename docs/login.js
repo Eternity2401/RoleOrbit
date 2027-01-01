@@ -78,7 +78,10 @@ async function openDesk(user){
   if(guest)return sample
   const {error,data}=await client.from('feed').select('payload').eq('id',1).maybeSingle()
   if(error)throw error
-  return data?.payload||{jobs:[],reports:{},updated:''}
+  if(data?.payload)return data.payload
+  const res=await fetch('https://raw.githubusercontent.com/Eternity2401/RoleOrbit/main/results.json',{cache:'no-store',signal:AbortSignal.timeout(9000)})
+  if(!res.ok)throw Error('Could not load public employer results')
+  return await res.json()
  },health:d=>{
   el('#published').textContent=guest?'Sample listings':d.updated?'Last report · '+d.updated:'Awaiting first scan'
   let box=el('#health')

@@ -1,7 +1,7 @@
 import {setTimeout as sleep} from 'node:timers/promises'
-import {writeFile} from 'node:fs/promises'
+import {readFile,writeFile} from 'node:fs/promises'
 const {SUPABASE_URL:url,SUPABASE_SECRET_KEY:secret}=process.env
-const dry=process.argv.includes('--dry')
+const publish=process.argv.includes('--public'),dry=publish||process.argv.includes('--dry')
 if(!dry&&(!url||!secret))throw Error('Missing feed credentials')
 const sources={
  Greenhouse:['rubrik','twilio','stripe','okta','cloudflare','mongodb','gitlab','databricks','coinbase'],
@@ -37,6 +37,9 @@ async function read(provider,company){
 const endpoint=url+'/rest/v1/feed',headers={apikey:secret,'Content-Type':'application/json'}
 if(secret?.startsWith('eyJ'))headers.Authorization='Bearer '+secret
 let feed={jobs:[],reports:{},scans:[],updated:''}
+if(publish){
+ try{feed=JSON.parse(await readFile('results.json','utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
+}
 if(!dry){
  const r=await fetch(endpoint+'?id=eq.1&select=payload',{headers})
  if(!r.ok)throw Error('Feed read failed')
@@ -70,7 +73,11 @@ if(ok){
  feed.reports[today]??=[]
 }
 console.log(audit)
-if(dry)await writeFile('review.json',JSON.stringify(feed))
+if(publish){
+ for(const list of [feed.jobs,...Object.values(feed.reports)])for(const j of list)j.jd=j.role+' · '+j.location+'. Review the employer listing for responsibilities and eligibility.'
+ await writeFile('results.json',JSON.stringify(feed,null,2))
+}
+else if(dry)await writeFile('review.json',JSON.stringify(feed))
 else{
  const r=await fetch(endpoint,{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:1,payload:feed})})
  if(!r.ok)throw Error('Feed write failed')
