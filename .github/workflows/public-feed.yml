@@ -1,0 +1,48 @@
+name: Refresh public employer feed
+on:
+  schedule:
+    - cron: '30 2,8,12,16 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        type: choice
+        options: [all, Greenhouse, Lever, Ashby]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: public-employer-results
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read public employer boards
+        id: discovery
+        continue-on-error: true
+        run: node scan.mjs --public
+        env:
+          SOURCE: ${{ inputs.source }}
+      - name: Save only the public job index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s results.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add results.json
+          git commit -m 'Refresh public employer index [skip ci]'
+          gh auth setup-git
+          git push origin HEAD:main
+      - if: steps.discovery.outcome == 'failure'
+        run: exit 1
