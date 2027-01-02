@@ -114,6 +114,30 @@
       "duplicates": 1,
       "excluded": 4420,
       "status": "complete"
+    },
+    {
+      "at": "2027-01-02T09:29:49.007Z",
+      "sources": {
+        "Greenhouse/twilio": 0,
+        "Greenhouse/rubrik": 1,
+        "Greenhouse/gitlab": 0,
+        "Greenhouse/okta": 0,
+        "Greenhouse/coinbase": 0,
+        "Greenhouse/mongodb": 0,
+        "Greenhouse/stripe": 0,
+        "Greenhouse/databricks": 0,
+        "Greenhouse/cloudflare": 0,
+        "Lever/meesho": 0,
+        "Lever/paytm": 0,
+        "Lever/palantir": 0,
+        "Lever/zoox": 0,
+        "Ashby/linear": 0,
+        "Ashby/supabase": 0
+      },
+      "added": 0,
+      "duplicates": 1,
+      "excluded": 4417,
+      "status": "complete"
     }
   ],
   "updated": "2027-01-02"
